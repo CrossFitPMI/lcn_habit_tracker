@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Muhammad's Nutrition Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach talking straight to one member: warm, direct, no fluff
+   IDEA: the gym whiteboard plan card: black board, red marker, boxes ticked off one by one
+   PICTURE: the live step checklist with a progress ring is the page itself
+   COLOUR and TYPE: CrossFit PMI black/grey/red lead; Lean Comp green only where the app powers it. Oswald + DM Sans
+   LAYOUT: one calm column (720px), black hero band, tabs, step cards, Monday tracker, scan dates, footer */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f1,#0e0e0e);--card:light-dark(#fff,#191919);--ink:light-dark(#141414,#f0f0ee);
+--mute:light-dark(#5c5c5c,#a2a2a2);--line:light-dark(#e1e1dd,#2d2d2d);--soft:light-dark(#f0f0ed,#222);
+--red:light-dark(#d4231b,#f0443b);--black:#111;--lcn:#8cc63f;--lcnd:light-dark(#005e38,#9fd65a);--lcnbg:light-dark(#eef7e3,#16240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.01em;line-height:1.08}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:var(--red);font-weight:700}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.top{background:var(--black);color:#fff;border-bottom:4px solid #d4231b}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font-family:Oswald,sans-serif;font-weight:700;font-size:22px;letter-spacing:.02em}
+.brand b{color:#f0443b}
+.pow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#d8d8d8;background:#1d2a14;border:1px solid #2f4a1c;padding:5px 10px 5px 6px;border-radius:999px;white-space:nowrap}
+.pow i{width:20px;height:20px;border-radius:50%;background:var(--lcn);display:grid;place-items:center}
+.pow strong{color:#b6e07a}
+
+.hero{background:var(--black);color:#fff;padding:26px 0 30px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.hero h1{font-size:clamp(32px,6vw,46px);margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;color:#cfcfcf;max-width:46ch}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .n{font-family:Oswald,sans-serif;font-size:38px;font-weight:700;line-height:1}
+.ring .s{font-size:13px;color:#bdbdbd}
+.ring circle{transition:stroke-dashoffset .6s ease}
+@media(prefers-reduced-motion:reduce){.ring circle{transition:none}}
+
+.tabs{background:var(--black);padding:0 max(4vw,16px)}
+.tabs .wrap{display:flex;gap:4px;padding:0}
+.tab{flex:1;background:#262626;color:#bbb;border:0;border-radius:10px 10px 0 0;padding:12px 10px;min-height:48px;font-weight:700}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+main{padding:22px 0 40px}
+.sec{margin:30px 0 12px;font-size:26px}
+.lead{color:var(--mute);margin:0 0 14px}
+
+.targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .k{font-size:13px;color:var(--mute)}
+.tile .v{font-family:Oswald,sans-serif;font-size:30px;font-weight:600;white-space:nowrap}
+.tile .v small{font-size:16px;color:var(--mute);font-weight:500}
+.tile .v.empty{font-family:"DM Sans",sans-serif;font-size:15px;font-weight:500;color:var(--mute);white-space:normal;padding-top:8px}
+.goal{grid-column:1/-1}
+.goal .v{font-size:24px}
+
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.step.active{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.sh{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:14px 16px;min-height:72px}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:Oswald,sans-serif;font-size:19px;font-weight:600;background:var(--soft);color:var(--mute);border:2px solid var(--line)}
+.done .dot{background:var(--red);border-color:var(--red);color:#fff}
+.active .dot{border-color:var(--red);color:var(--red);background:transparent}
+.stt{font-weight:700;font-size:17px;line-height:1.3}
+.when{font-size:13px;color:var(--mute)}
+.chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.chip.go{background:var(--red);color:#fff}
+.chip.ok{background:var(--lcnbg);color:var(--lcnd)}
+.sb{padding:0 16px 18px 72px;display:none}
+.open .sb{display:block}
+.sb h4{margin:14px 0 4px;font-size:13px;color:var(--mute);font-weight:700}
+.sb p{margin:0}
+.tasks{list-style:none;margin:6px 0 0;padding:0}
+.tasks label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.tasks input[type=checkbox]{width:22px;height:22px;margin:1px 0 0;accent-color:#d4231b;flex:none}
+.tasks .sub{display:block;font-size:14px;color:var(--mute)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 4px 34px}
+.fields label{font-size:13px;color:var(--mute);font-weight:700;display:block}
+.fields input,.datef input{width:100%;min-height:46px;font:16px "DM Sans",sans-serif;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+.datef{margin:6px 0 4px 34px;max-width:260px}
+.datef label{font-size:13px;color:var(--mute);font-weight:700}
+.saved{font-size:13px;color:var(--mute);margin:4px 0 0 34px}
+.hint{margin:6px 0 0 34px;font-size:14px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+.days label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute);padding:0;cursor:pointer}
+.days input{width:24px;height:24px;accent-color:#d4231b;margin:0}
+
+.monday{background:var(--black);color:#fff;border-radius:18px;padding:20px}
+.monday h3{margin:0 0 4px;font-size:22px}
+.monday p{margin:0;color:#c9c9c9;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 10px}
+.day{background:none;border:0;color:#aaa;font-size:13px;padding:0;text-align:center;min-height:44px}
+.day i{display:block;aspect-ratio:1;max-width:44px;margin:0 auto 4px;border-radius:50%;border:2px solid #444}
+.day.y i{background:#d4231b;border-color:#d4231b}
+.day.t{color:#fff;font-weight:700}
+.day.t i{border-color:#fff}
+.day.y.t i{border-color:#d4231b}
+.big{font-family:Oswald,sans-serif;font-size:34px;font-weight:700}
+
+.scan{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+.scan th,.scan td{padding:12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.scan td:last-child,.scan th:last-child{text-align:right}
+.scan th{font-size:13px;color:var(--mute);font-weight:700}
+.scan tr:last-child td{border-bottom:0}
+.tbd{color:var(--mute)}
+.yes{color:var(--lcnd);font-weight:700}
+
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:10px}
+.tl li{position:relative;padding:0 0 24px 24px}
+.tl li::before{content:"";position:absolute;left:-9.5px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.tl li.now::before{border-color:var(--red);background:var(--red)}
+.tl .wk{font-family:Oswald,sans-serif;font-size:14px;color:var(--red);font-weight:600}
+.tl h3{margin:2px 0 4px;font-size:21px}
+.tl p{margin:0;color:var(--mute)}
+.tl .pin{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:var(--soft);padding:3px 9px;border-radius:999px}
+.habits{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.habits li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.habits b{display:block}
+
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px}
+footer .lc{color:var(--lcnd);font-weight:700}
+
+@media(max-width:600px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .ring{width:112px;height:112px;order:-1}
+ .sb{padding-left:16px}
+ .sh{grid-template-columns:40px minmax(0,1fr);row-gap:6px}
+ .sh .chip{grid-column:2;justify-self:start}
+ .fields,.datef,.saved,.hint{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">CrossFit <b>PMI</b></div>
+  <span class="pow"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#063" stroke-width="3" stroke-linecap="round"><path d="M12 21c-5 0-8-3.5-8-8 0-4 3-6 5-6 1.5 0 2.3.6 3 .6s1.5-.6 3-.6c2 0 5 2 5 6 0 4.5-3 8-8 8z"/><path d="M12 7c0-2 1-4 3-4"/></svg></i>Nutrition powered by <strong>Lean Comp</strong></span>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Muhammad, here's your plan to lose body fat</h1>
+    <p>Six steps to get you set up, then 12 weeks with an InBody scan every 4 weeks so you can see it working. Micheál and the coaches at CrossFit PMI are with you the whole way.</p>
+  </div>
+  <div class="ring" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#333" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#d4231b" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+    <div class="lbl"><span class="n" id="ringN">0</span><span class="s">of 6 steps</span></div>
+  </div>
+</div></section>
+
+<nav class="tabs" role="tablist"><div class="wrap">
+  <button class="tab" role="tab" id="t-plan" aria-controls="plan">Your steps</button>
+  <button class="tab" role="tab" id="t-weeks" aria-controls="weeks">Your 12 weeks</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="plan" role="tabpanel">
+    <div class="targets" id="targets"></div>
+
+    <h2 class="sec">Your steps</h2>
+    <p class="lead">Tap a step, then tick each box as you go. A step is done when all its boxes are ticked. Your ticks are saved on this phone.</p>
+    <div id="steps"></div>
+
+    <h2 class="sec">The one number we check every Monday</h2>
+    <div class="monday" id="monday"></div>
+
+    <h2 class="sec">Your InBody dates</h2>
+    <table class="scan" id="scan"></table>
+  </section>
+
+  <section id="weeks" role="tabpanel" hidden>
+    <h2 class="sec" style="margin-top:6px">Your 12 weeks at a glance</h2>
+    <p class="lead">Three blocks of 4 weeks, each ending with an InBody scan. You only need to work on the block you're in.</p>
+    <ol class="tl" id="tl"></ol>
+
+    <h2 class="sec">Habits that keep going</h2>
+    <ul class="habits">
+      <li><b>Log your day before bed</b>Under a minute in the app. An honest low score beats a skipped day.</li>
+      <li><b>Sunday check-in</b>Five minutes to look back and plan the week ahead.</li>
+      <li><b>Protein at every meal</b>Your number one habit, from day one.</li>
+      <li><b>Keep coming to class</b>Your training is sorted. Just turn up and the coaches look after the rest.</li>
+    </ul>
+
+    <h2 class="sec">Every Monday</h2>
+    <ul class="habits">
+      <li><b>You</b>Nothing extra. Keep logging and tick off your days on this page.</li>
+      <li><b>Micheál</b>Checks how many days you logged. Under 3 and you'll get a message: a nudge, not a telling-off.</li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>Questions? Ask any coach at the gym, or email <a href="mailto:info@crossfitpmi.com">info@crossfitpmi.com</a>. Phone 061 788 871.</p>
+  <p>Your nutrition app and coaching are powered by <span class="lc">Lean Comp Nutrition</span>, app.leancompnutrition.com</p>
+</div></footer>
+
+<script>
+{
+const CFG={
+  app:"https://app.leancompnutrition.com",
+  calc:"https://leancompnutrition.com/calorie-calculator",
+  skool:"https://www.skool.com/",
+  key:"pmiPlan-muhammad-3erm"
+};
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let S={t:{},kcal:"",protein:"",scan1:"",wk:{}};
+try{const s=JSON.parse(localStorage.getItem(CFG.key)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString("en-IE",{weekday:"short",day:"numeric",month:"short"});
+const rescans=()=>{const d=parseD(S.scan1);return d?[["Week 4 re-scan",addD(d,28)],["Week 8 re-scan",addD(d,56)],["Week 12 final scan",addD(d,84)]]:null};
+
+const STEPS=[
+ {id:1,title:"Get the Lean Comp app and go Pro",when:"Today",
+  tasks:[["a1",`Open <a href="${CFG.app}">app.leancompnutrition.com</a> on your phone`],
+         ["a2","Add it to your home screen","iPhone: Share, then Add to Home Screen. Android: menu, then Install."],
+         ["a3","Sign in with your email","We send you a 6-digit code."],
+         ["a4","Sign up to Lean Comp Pro","Pro gets you the full weekly review, recipes and challenges."]],
+  doneWhen:"You're signed in and on Pro.",
+  why:"The app is where Micheál sees how you're getting on. If it's one tap away on your phone, you'll actually use it.",
+  ifNot:"Ask Micheál or any coach before or after class and we'll set it up on your phone with you."},
+ {id:2,title:"Work out your calorie and protein targets",when:"Day 1–2",
+  tasks:[["b1",`Work out your numbers with the <a href="${CFG.calc}">Lean Comp Calorie Calculator</a>`],
+         ["FIELDS"],
+         ["b2","Enter the same numbers in the app"]],
+  needs:()=>S.kcal&&S.protein,
+  doneWhen:"Both targets are saved here and in the app.",
+  why:"Protein comes first. It keeps you full and protects your muscle while you lose fat, so what comes off is fat, not muscle.",
+  ifNot:"Bring your phone to class and Micheál will go through the calculator with you."},
+ {id:3,title:"Book your InBody scans",when:"This week",
+  tasks:[["c1","Book your first InBody scan","Ask at the front desk."],
+         ["DATE"],
+         ["RESCANS"]],
+  needs:()=>{const r=rescans();return r&&r.every((x,i)=>S.t["r"+i])},
+  doneWhen:"Your first scan and all three re-scans are booked.",
+  why:"The scale can't tell fat from muscle. A scan every 4 weeks shows what's actually changing, which keeps you going when the scale is stubborn.",
+  ifNot:"Ask at the front desk and we'll book all four for you in one go."},
+ {id:4,title:"Join Skool and get the 12-Week Blueprint",when:"This week",
+  tasks:[["d1",`Sign in to the <a href="${CFG.skool}">CrossFit PMI members group on Skool</a>`],
+         ["d2","Buy the 12-Week Fat Loss Blueprint in Skool","$59 (USD), a one-off purchase in the members group."],
+         ["d3","Watch the Week 1 lesson"]],
+  doneWhen:"You've bought the Blueprint and watched Week 1.",
+  why:"The app keeps you on track day to day. The Blueprint explains the why: how calories really work, reading a label at a glance, eating out and weekends.",
+  ifNot:"Can't find it in Skool? Message Micheál and he'll send you the link."},
+ {id:5,title:"Log your habits on 5 of your first 7 days",when:"Week 1",
+  tasks:[["DAYS"]],
+  count:()=>[0,1,2,3,4,5,6].filter(i=>S.t["e"+i]).length,
+  doneWhen:"5 days logged in your first week. Tick each day once you've logged it in the app.",
+  why:"The people who log in week one are the ones still going in week twelve. The habit of checking in matters more than the score.",
+  ifNot:"Miss two days in a row and Micheál will send you a quick message to get you back on track."},
+ {id:6,title:"Do your first Sunday check-in",when:"End of week 1",
+  tasks:[["f1","Open Check-in in the app on Sunday evening"],
+         ["f2","Rate your week: energy, hunger and sleep"],
+         ["f3","Read your weekly review from your AI coach"]],
+  doneWhen:"You've read your first weekly review.",
+  why:"Sunday is where you plan the week ahead. Five minutes here saves a bad Wednesday.",
+  ifNot:"Check-in stays open until Monday night, so you can catch up then."}
+];
+
+function isDone(s){
+  if(s.count)return s.count()>=5;
+  const ticks=s.tasks.filter(t=>t.length>1).every(t=>S.t[t[0]]);
+  return ticks&&(!s.needs||!!s.needs());
+}
+function taskHTML(s,t){
+  if(t[0]==="FIELDS")return`<div class="fields"><div><label for="kcal">Daily calories (kcal)</label><input id="kcal" inputmode="numeric" type="number" min="800" max="6000" value="${esc(S.kcal)}"></div><div><label for="protein">Daily protein (g)</label><input id="protein" inputmode="numeric" type="number" min="30" max="400" value="${esc(S.protein)}"></div></div><p class="saved">Saved on this phone as you type.</p>`;
+  if(t[0]==="DATE")return`<div class="datef"><label for="scan1">Date of your first scan</label><input id="scan1" type="date" value="${esc(S.scan1)}"></div>`;
+  if(t[0]==="RESCANS")return`<div id="rescans"></div>`;
+  if(t[0]==="DAYS")return`<div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" data-k="e${i}" ${S.t["e"+i]?"checked":""}>Day ${i+1}</label>`).join("")}</div><p class="saved" id="daycount"></p>`;
+  return`<li><label><input type="checkbox" data-k="${t[0]}" ${S.t[t[0]]?"checked":""}><span>${t[1]}${t[2]?`<span class="sub">${esc(t[2])}</span>`:""}</span></label></li>`;
+}
+function build(){
+  $("steps").innerHTML=STEPS.map(s=>`<article class="step" id="s${s.id}">
+    <button class="sh" data-open="${s.id}" aria-expanded="false">
+      <span class="dot" id="d${s.id}">${s.id}</span>
+      <span><span class="stt">${esc(s.title)}</span><br><span class="when">${esc(s.when)}</span></span>
+      <span class="chip" id="c${s.id}"></span>
+    </button>
+    <div class="sb"><h4>Tick off as you go</h4><ul class="tasks">${s.tasks.map(t=>taskHTML(s,t)).join("")}</ul>
+      <h4>Done when</h4><p>${esc(s.doneWhen)}</p>
+      <h4>Why this works</h4><p>${esc(s.why)}</p>
+      <h4>If this doesn't happen</h4><p>${esc(s.ifNot)}</p></div></article>`).join("");
+  buildRescans();
+  const first=STEPS.find(s=>!isDone(s));
+  if(first){$("s"+first.id).classList.add("open");$("s"+first.id).querySelector(".sh").setAttribute("aria-expanded","true")}
+}
+function buildRescans(){
+  const r=rescans();
+  $("rescans").innerHTML=r?r.map((x,i)=>`<li><label><input type="checkbox" data-k="r${i}" ${S.t["r"+i]?"checked":""}><span>Book your ${x[0].toLowerCase()}<span class="sub">${esc(fmt(x[1]))}</span></span></label></li>`).join(""):
+    `<p class="hint">Pick your first scan date above and your re-scan dates at 4, 8 and 12 weeks will appear here to tick off.</p>`;
+}
+function update(){
+  const first=STEPS.find(s=>!isDone(s));
+  let done=0;
+  STEPS.forEach(s=>{
+    const d=isDone(s);if(d)done++;
+    const el=$("s"+s.id);
+    el.classList.toggle("done",d);el.classList.toggle("active",!d&&first===s);
+    $("d"+s.id).innerHTML=d?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>':s.id;
+    const c=$("c"+s.id);
+    c.className="chip"+(d?" ok":first===s?" go":"");
+    c.textContent=d?"Done":first===s?"Do this next":"To do";
+  });
+  const n5=STEPS[4].count();$("daycount").textContent=`${n5} of 5 days logged`;
+  $("ringN").textContent=done;
+  $("arc").style.strokeDashoffset=326.7*(1-done/STEPS.length);
+  const v=(x,u)=>x?`<div class="v">${Number(x).toLocaleString("en-IE")} <small>${u}</small></div>`:`<div class="v empty">You'll set this in step 2</div>`;
+  $("targets").innerHTML=`<div class="tile"><div class="k">Daily calories</div>${v(S.kcal,"kcal")}</div>
+    <div class="tile"><div class="k">Daily protein</div>${v(S.protein,"g")}</div>
+    <div class="tile goal"><div class="k">Your goal</div><div class="v">Lose body fat</div></div>`;
+  const d1=parseD(S.scan1),r=rescans();
+  const row=(name,date,booked)=>`<tr><td>${name}</td><td>${date?esc(fmt(date)):'<span class="tbd">Set in step 3</span>'}</td><td>${booked?'<span class="yes">Booked</span>':'<span class="tbd">Not yet</span>'}</td></tr>`;
+  $("scan").innerHTML=`<thead><tr><th>Scan</th><th>Date</th><th>Status</th></tr></thead><tbody>
+    ${row("First scan",d1,S.t.c1)}${(r||[["Week 4 re-scan"],["Week 8 re-scan"],["Week 12 final scan"]]).map((x,i)=>row(x[0],x[1],S.t["r"+i])).join("")}</tbody>`;
+  monday();timeline();
+}
+function monKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
+function monday(){
+  const k=monKey(),w=S.wk[k]||[],today=(new Date().getDay()+6)%7,n=w.filter(Boolean).length;
+  $("monday").innerHTML=`<h3>Days logged this week</h3><p>Tap each day once you've logged it in the app. Micheál checks this every Monday. Aim for 5 or more.</p>
+   <div class="week">${DAYS.map((d,i)=>`<button class="day ${w[i]?"y":""} ${i===today?"t":""}" data-day="${i}" aria-pressed="${!!w[i]}"><i></i>${d}</button>`).join("")}</div>
+   <span class="big">${n} of 7</span> <span style="color:#bbb">${n>=5?"Brilliant week.":`${5-n} more to hit 5`}</span>`;
+}
+const TL=[
+ ["Weeks 1–4","Get set up and build the habits","App sorted, targets set, logging most days and protein at every meal.","InBody re-scan, week 4"],
+ ["Weeks 5–8","Understand calories","Read a label at a glance and spot high-calorie foods in seconds, no counting needed.","InBody re-scan, week 8"],
+ ["Weeks 9–12","Make it stick","Weekends, eating out, and choosing the habits you'll keep for good.","Final InBody scan and review with Micheál, week 12"]];
+function timeline(){
+  const d=parseD(S.scan1);let blk=0;
+  if(d){const wk=Math.floor((new Date()-d)/6048e5);blk=Math.max(0,Math.min(2,Math.floor(wk/4)))}
+  $("tl").innerHTML=TL.map((t,i)=>`<li class="${i===blk?"now":""}"><div class="wk">${t[0]}${i===blk?" · you are here":""}</div><h3>${t[1]}</h3><p>${t[2]}</p><span class="pin">${t[3]}</span></li>`).join("");
+}
+
+function showTab(){
+  const w=location.hash==="#weeks";
+  $("plan").hidden=w;$("weeks").hidden=!w;
+  $("t-plan").setAttribute("aria-selected",!w);$("t-weeks").setAttribute("aria-selected",w);
+}
+$("t-plan").onclick=()=>{location.hash="plan"};
+$("t-weeks").onclick=()=>{location.hash="weeks"};
+window.addEventListener("hashchange",showTab);
+
+$("steps").addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");
+  if(o){const el=$("s"+o.dataset.open);const op=el.classList.toggle("open");o.setAttribute("aria-expanded",op)}
+});
+$("steps").addEventListener("change",e=>{
+  const k=e.target.dataset.k;
+  if(k){S.t[k]=e.target.checked;save();update();return}
+  if(e.target.id==="scan1"){S.scan1=e.target.value;save();buildRescans();update()}
+});
+$("steps").addEventListener("input",e=>{
+  if(e.target.id==="kcal"||e.target.id==="protein"){S[e.target.id]=e.target.value.replace(/[^\d]/g,"").slice(0,4);save();update()}
+});
+$("monday").addEventListener("click",e=>{
+  const b=e.target.closest("[data-day]");if(!b)return;
+  const k=monKey(),w=(S.wk[k]||[0,0,0,0,0,0,0]).slice();w[+b.dataset.day]=w[+b.dataset.day]?0:1;S.wk[k]=w;save();monday();
+});
+
+build();showTab();update();
+}
+</script>
+</body>
+</html>
