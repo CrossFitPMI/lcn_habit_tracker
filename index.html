@@ -4622,6 +4622,16 @@ async function endAISession(){
   .ch-dot.today{border-color:var(--red);color:var(--red)}
   .ch-dot.today.done{background:var(--green);border-color:var(--red);color:#fff}
   .ch-dot.future{opacity:.45}
+  button.ch-dot{font-family:inherit;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button.ch-dot:active{transform:scale(.92)}
+  .ch-hint{font-size:12px;color:var(--muted);padding:0 16px 12px;margin-top:-6px;line-height:1.4}
+  .ch-yday{display:flex;align-items:center;gap:10px;margin:0 16px 12px;padding:10px 12px;background:var(--green-light);border-radius:12px;font-size:13.5px;font-weight:700;color:var(--green-dark)}
+  .ch-yday span{flex:1;line-height:1.35}
+  .ch-yday button{border:none;background:var(--green);color:#fff;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .ch-over-banner{background:var(--card);border:2px solid var(--green);border-radius:16px;padding:18px;margin-top:16px;text-align:center}
+  .ch-over-banner b{display:block;font-family:"Nunito",sans-serif;font-size:21px;color:var(--green-dark);margin-bottom:4px}
+  .ch-over-banner p{font-size:14px;line-height:1.5;color:var(--text)}
+  .ch-catchup{background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:#7a5600;margin-top:14px}
   .ch-actions{display:flex;gap:8px;padding:0 16px 16px}
   .ch-actions .v2-btn{margin-top:0}
   .ch-btn-done{background:var(--red)}
@@ -4689,25 +4699,50 @@ async function endAISession(){
   function addDays(d,n){ var x=new Date(d+'T12:00:00'); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
   function dayNo(a){ return dayDiff(a.start,today())+1; }
   function total(c){ return c.w*7; }
+  /* The target behind "complete": 6 days a week (12 of 14, 24 of 28). Same
+     rule as the ✓ DONE badge in the list. */
+  function target(c){ var N=total(c); return Math.min(N, Math.ceil(N*6/7)); }
+  function hitTarget(a,c){ return (a.done||[]).length>=target(c); }
+  /* Day circles. Today and past days are buttons: tap to tick or untick a day
+     you forgot to mark (until you finish the challenge). Future days aren't. */
+  function dotsHtml(a,c){
+    var n=dayNo(a), N=total(c), done=a.done||[], out='';
+    for(var d=1; d<=N; d++){ var ds=addDays(a.start,d-1), on=done.indexOf(ds)>=0, cls=on?'done':'';
+      if(d===n) cls+=' today'; else if(d>n) cls+=' future';
+      out+= d<=n
+        ? '<button type="button" class="ch-dot '+cls+'" data-ch-date="'+ds+'" aria-pressed="'+on+'" aria-label="Day '+d+(on?', ticked. Tap to untick':', not ticked. Tap to tick')+'">'+(on?'✓':d)+'</button>'
+        : '<div class="ch-dot '+cls+'">'+d+'</div>'; }
+    return '<div class="ch-dots">'+out+'</div>';
+  }
 
   /* ── active challenge widget (used on Home, the list and the detail page) ── */
   function activeHtml(a,c,compact){
     var n=dayNo(a), N=total(c), done=a.done||[], t=today(), isDone=done.indexOf(t)>=0;
-    if(n>N) return '<div class="ch-active"><div class="ch-active-top" data-ch-open="'+c.id+'"><img class="ch-thumb" src="'+c.cover+'" alt=""><div><div class="ch-k">Challenge complete</div>'+
-      '<div class="ch-h">'+esc(c.t)+'</div><div class="ch-sub">You hit '+done.length+' of '+N+' days. Tap to finish and pick your next one.</div></div></div></div>';
+    if(n>N){
+      var won=hitTarget(a,c);
+      return '<div class="ch-active"><div class="ch-active-top" data-ch-open="'+c.id+'"><img class="ch-thumb" src="'+c.cover+'" alt=""><div><div class="ch-k">'+(won?'Challenge complete 🎉':'Challenge over')+'</div>'+
+        '<div class="ch-h">'+esc(c.t)+'</div><div class="ch-sub">'+(won
+          ? 'You hit '+done.length+' of '+N+' days. Tap to finish and pick your next one.'
+          : 'You ticked '+done.length+' of '+N+' days. Forgot to tick some? Tap to catch up, or have another go.')+'</div></div></div></div>';
+    }
     var wkStart=Math.floor((n-1)/7)*7, wkDone=0;
     for(var i=0;i<7;i++){ if(done.indexOf(addDays(a.start,wkStart+i))>=0) wkDone++; }
-    var dots='';
-    for(var d=1; d<=N; d++){ var ds=addDays(a.start,d-1), cls=done.indexOf(ds)>=0?'done':'';
-      if(d===n) cls+=' today'; else if(d>n) cls+=' future';
-      dots+='<div class="ch-dot '+cls+'">'+(done.indexOf(ds)>=0?'✓':d)+'</div>'; }
+    /* Home: if yesterday wasn't ticked, ask — most missed ticks are forgotten, not failed. */
+    var yd=addDays(t,-1), yNudge=compact && n>=2 && done.indexOf(yd)<0
+      ? '<div class="ch-yday"><span>Did you stick to it yesterday?</span><button type="button" data-ch-date="'+yd+'">✓ Yes, tick it</button></div>' : '';
     return '<div class="ch-active">'+
       '<div class="ch-active-top" data-ch-open="'+c.id+'"><img class="ch-thumb" src="'+c.cover+'" alt=""><div><div class="ch-k">Day '+n+' of '+N+'</div>'+
         '<div class="ch-h">'+esc(c.t)+'</div><div class="ch-sub">'+esc(a.commit||c.habit)+'</div></div></div>'+
-      '<div class="ch-week">This week: '+wkDone+' of 6 days</div>'+
-      (compact?'':'<div class="ch-dots">'+dots+'</div>')+
+      '<div class="ch-week">This week: '+wkDone+' of 6 days</div>'+yNudge+
+      (compact?'':dotsHtml(a,c)+'<div class="ch-hint">Forgot a day? Tap its circle to tick it.</div>')+
       '<div class="ch-actions"><button type="button" class="v2-btn ch-btn-done'+(isDone?' on':'')+'" data-ch-tick>'+(isDone?'✓ Done today':'Mark today done')+'</button>'+
         (compact?'<button type="button" class="v2-btn ghost" data-ch-open="'+c.id+'">Today’s read</button>':'')+'</div></div>';
+  }
+  function tickDate(ds){
+    var st=state(); if(!st.a) return; var d=st.a.done||[], i=d.indexOf(ds);
+    var c=byId(st.a.id); if(!c || ds<st.a.start || ds>today() || ds>addDays(st.a.start,total(c)-1)) return;
+    if(i>=0) d.splice(i,1); else d.push(ds);
+    st.a.done=d; save(st); refreshAll();
   }
   function tickToday(){
     var st=state(); if(!st.a) return; var t=today(), d=st.a.done||[], i=d.indexOf(t);
@@ -4763,8 +4798,18 @@ async function endAISession(){
     if(isActive){
       var n=dayNo(a), N=total(c);
       if(n>N){
-        html+='<div class="ch-done-banner"><b>Challenge complete 🎉</b>You ticked off '+(a.done||[]).length+' of '+N+' days.</div>'+
-          '<button type="button" class="v2-btn" data-ch-finish>Finish &amp; pick my next challenge</button>';
+        var got=(a.done||[]).length, need=target(c);
+        html+='<div class="ch-active" style="margin-top:16px"><div class="ch-week" style="padding-top:14px">Your '+N+' days: '+got+' ticked</div>'+dotsHtml(a,c)+'</div>';
+        if(hitTarget(a,c)){
+          html+='<div class="ch-done-banner"><b>Challenge complete 🎉</b>You ticked off '+got+' of '+N+' days.</div>'+
+            '<button type="button" class="v2-btn" data-ch-finish>Finish &amp; pick my next challenge</button>';
+        }else{
+          html+='<div class="ch-catchup"><b>Forgot to tick some days?</b> Tap them above before you finish. If you stuck to it, it counts.</div>'+
+            '<div class="ch-over-banner"><b>Challenge over</b><p>You hit '+got+' of '+N+' days. '+(got>=Math.ceil(N/2)?'That’s a solid base to build on.':'Every day you did is a day you didn’t before.')+
+              ' Complete means '+need+' days, about 6 a week. Want another go?</p></div>'+
+            '<button type="button" class="v2-btn red" data-ch-again>Go again</button>'+
+            '<button type="button" class="v2-btn ghost" data-ch-finish>Pick another challenge</button>';
+        }
         viewDay=Math.min(viewDay||N,N);
       }else{
         html+=activeHtml(a,c,false).replace('class="ch-active"','class="ch-active" style="margin-top:16px"');
@@ -4793,6 +4838,8 @@ async function endAISession(){
       if(t.closest('[data-ch-close]')){ closePage(); return; }
       var zi=t.closest('[data-ch-zoom]'); if(zi){ openZoom(zi.currentSrc||zi.src); return; }
       if(t.closest('[data-ch-tick]')){ tickToday(); openPage(id); return; }
+      var dt=t.closest('[data-ch-date]'); if(dt){ tickDate(dt.dataset.chDate); openPage(id); return; }
+      if(t.closest('[data-ch-again]')){ var cm=(state().a||{}).commit||''; finish(); start(c,cm); viewDay=null; openPage(id); page.scrollTop=0; return; }
       var dd=t.closest('[data-ch-day]'); if(dd){ viewDay=+dd.dataset.chDay; openPage(id); return; }
       if(t.closest('[data-ch-start]')){ start(c,el('ch-commit').value.trim()); viewDay=null; openPage(id); page.scrollTop=0; return; }
       if(t.closest('[data-ch-finish]')){ finish(); closePage(); window.lcnShow&&lcnShow('challenges'); return; }
@@ -4842,6 +4889,7 @@ async function endAISession(){
     if(ev.target.closest('#ch-page')) return;
     var host=ev.target.closest('#tab-challenges,#v2-chal'); if(!host) return;
     if(ev.target.closest('[data-ch-tick]')){ tickToday(); return; }
+    var dt=ev.target.closest('[data-ch-date]'); if(dt){ tickDate(dt.dataset.chDate); return; }
     var o=ev.target.closest('[data-ch-open]'); if(o){ load().then(function(){ openPage(o.dataset.chOpen); }); }
   });
 
