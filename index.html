@@ -4115,7 +4115,13 @@ async function endAISession(){
       : '<div class="v2-btn red soon" '+(extra||'')+' aria-disabled="true">Coming soon</div>'; };
     var weeks=WEEKS.map(function(w,i){
       return '<div class="v2-week"><div class="n">'+(i+1)+'</div><div><div class="t">'+esc(w.t)+'</div><div class="x">Plus: '+esc(w.x)+'</div></div></div>'; }).join('');
+    /* Free tools first, so everything about the course below sits together. */
     learn.innerHTML=
+      '<div class="v2-card" style="padding:4px 18px"><div class="v2-k" style="margin:14px 0 2px">Free tools</div>'+
+        TOOLS.map(function(t){ return '<a class="v2-tool" href="'+t.url+'" target="_blank" rel="noopener">'+
+          '<div class="i">'+t.icon+'</div><div class="b"><div class="t">'+esc(t.t)+'</div><div class="x">'+esc(t.x)+'</div></div>'+
+          '<div class="go" aria-hidden="true">›</div></a>'; }).join('')+
+      '</div>'+
       '<div class="v2-card v2-course">'+
         '<img src="img/fat-loss-blueprint.jpg" alt="12-Week Fat Loss Blueprint course" width="640" height="597">'+
         '<div class="v2-k" style="margin-top:6px">The course <span class="v2-pill now">One-time · lifetime access</span></div>'+
@@ -4124,11 +4130,6 @@ async function endAISession(){
         '<div class="v2-price">€50 <span>once, yours for life</span></div>'+
         buy('Get the course')+
         '<a class="v2-btn ghost" href="'+COURSE_PORTAL+'" target="_blank" rel="noopener">Already have it? Open the course</a>'+
-      '</div>'+
-      '<div class="v2-card" style="padding:4px 18px"><div class="v2-k" style="margin:14px 0 2px">Free tools</div>'+
-        TOOLS.map(function(t){ return '<a class="v2-tool" href="'+t.url+'" target="_blank" rel="noopener">'+
-          '<div class="i">'+t.icon+'</div><div class="b"><div class="t">'+esc(t.t)+'</div><div class="x">'+esc(t.x)+'</div></div>'+
-          '<div class="go" aria-hidden="true">›</div></a>'; }).join('')+
       '</div>'+
       '<div class="v2-card"><div class="v2-k">What you get</div><ul class="v2-ticks">'+
         '<li>12 weekly video lessons, each with one simple action step</li>'+
