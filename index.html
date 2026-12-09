@@ -229,6 +229,15 @@
   .ai-input-row input{flex:1;background:#f8fdf4;border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:15px;padding:12px 14px;outline:none}
   .ai-input-row input:focus{border-color:var(--green)}
   .ai-input-row button{margin-top:0;background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  /* Mic: speak a message instead of typing (phone/browser speech-to-text) */
+  .ai-input-row button.ai-mic{flex:0 0 46px;width:46px;padding:0;background:#fff;color:var(--green-dark);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center}
+  .ai-input-row button.ai-mic[hidden]{display:none}
+  .ai-input-row button.ai-mic svg{width:20px;height:20px}
+  .ai-input-row button.ai-mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:aiMicPulse 1.2s ease-in-out infinite}
+  .ai-input-row button.ai-mic:disabled{opacity:.4}
+  @keyframes aiMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(204,34,0,.45)}50%{box-shadow:0 0 0 7px rgba(204,34,0,0)}}
+  .ai-mic-msg{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:0}
+  .ai-mic-msg:empty{display:none}
   .ai-end-btn{width:100%;margin-top:10px;background:none;color:var(--green-dark);border:1.5px solid var(--border);border-radius:10px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;padding:11px;cursor:pointer}
   .ai-summary-line{font-size:13.5px;line-height:1.5;margin-bottom:8px;padding-left:20px;position:relative}
   .ai-summary-line::before{content:"✓";position:absolute;left:0;color:var(--green-dark);font-weight:700}
@@ -540,8 +549,10 @@
         </div>
         <div class="ai-input-row">
           <input type="text" id="ai-chat-input" placeholder="Type a reply…" onkeydown="if(event.key==='Enter')sendAIMessage()">
+          <button type="button" class="ai-mic" id="ai-mic-btn" aria-label="Speak your message" title="Speak your message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg></button>
           <button onclick="sendAIMessage()" id="ai-send-btn">Send</button>
         </div>
+        <div class="ai-mic-msg" id="ai-mic-msg" aria-live="polite"></div>
         <button class="ai-end-btn" onclick="endAISession()">End check-in &amp; get summary</button>
         <button class="ai-end-btn" id="ai-new-btn" style="display:none" onclick="startNewCheckIn()">Start a fresh check-in</button>
         <div id="ai-summary-card" style="display:none;margin-top:16px"></div>
@@ -5283,6 +5294,7 @@ async function endAISession(){
     <p>We do not sell your data and we do not use it for advertising.</p>
     <h2>The AI coach</h2>
     <p>The coach is an AI. When you use it, the relevant parts of your data are sent to our AI provider, Anthropic, to write the reply. It gives general nutrition and habit guidance. It is not medical advice and does not replace your doctor.</p>
+    <p>If you tap the microphone to speak to the coach, your phone or browser (for example Apple or Google) turns your speech into text under its own privacy terms. We only receive the text, never the recording.</p>
     <h2>Who else handles your data</h2>
     <p>We use these companies to run the app. They process your data on our behalf.</p>
     <table>
@@ -5362,5 +5374,64 @@ async function endAISession(){
 })();
 </script>
 <!-- ══════════════ END PRIVACY ══════════════ -->
+<script>
+/* ── Coach mic button ──
+   Uses the phone/browser's built-in speech-to-text (Web Speech API). The
+   words land in the message box for the client to check, then they tap Send.
+   Hidden where the browser doesn't support it — the keyboard's own dictation
+   mic still works there. */
+(function(){
+  "use strict";
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var btn=document.getElementById('ai-mic-btn'), input=document.getElementById('ai-chat-input'), msg=document.getElementById('ai-mic-msg');
+  if(!SR||!btn||!input) return;
+  btn.hidden=false;
+  var rec=null, listening=false, base='', placeholder='';
+  function say(t){ if(msg) msg.textContent=t||''; }
+  function stopUI(){
+    listening=false; btn.classList.remove('on'); btn.setAttribute('aria-label','Speak your message');
+    if(placeholder){ input.placeholder=placeholder; placeholder=''; }
+  }
+  function start(){
+    if(input.disabled) return;
+    try{ rec=new SR(); }catch(e){ btn.hidden=true; return; }
+    rec.lang=(navigator.language&&/^en/i.test(navigator.language))?navigator.language:'en-IE';
+    rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    base=input.value.trim(); if(base) base+=' ';
+    rec.onresult=function(ev){
+      var txt=''; for(var i=0;i<ev.results.length;i++) txt+=ev.results[i][0].transcript;
+      input.value=base+txt.replace(/^\s+/,'');
+    };
+    rec.onerror=function(ev){
+      var e=ev&&ev.error;
+      if(e==='not-allowed'||e==='service-not-allowed') say('Microphone access is off for this app. Allow it in your phone settings, or use the mic on your keyboard.');
+      else if(e==='no-speech') say('Didn’t catch that. Tap the mic and try again.');
+      else if(e==='network') say('Voice needs an internet connection. Try again, or type instead.');
+      else if(e!=='aborted') say('Voice didn’t work this time. Try again, or type instead.');
+      stopUI();
+    };
+    rec.onend=function(){
+      stopUI();
+      if(input.value.trim() && input.value.trim()!==base.trim()) say('Check it reads right, then tap Send.');
+    };
+    try{ rec.start(); }catch(e){ stopUI(); return; }
+    listening=true; say('');
+    btn.classList.add('on'); btn.setAttribute('aria-label','Stop listening');
+    placeholder=input.placeholder; input.placeholder='Listening… tap the mic to stop';
+  }
+  btn.addEventListener('click',function(){
+    if(listening){ try{ rec.stop(); }catch(e){ stopUI(); } return; }
+    start();
+  });
+  // Clear the hint once they send or start typing
+  input.addEventListener('input',function(){ if(!listening) say(''); });
+  var send=document.getElementById('ai-send-btn');
+  if(send) send.addEventListener('click',function(){ if(listening){ try{ rec.abort(); }catch(e){} } say(''); });
+  // Follow the input's disabled state (e.g. daily limit reached)
+  new MutationObserver(function(){ btn.disabled=input.disabled; if(input.disabled&&listening){ try{ rec.abort(); }catch(e){} } })
+    .observe(input,{attributes:true,attributeFilter:['disabled']});
+  btn.disabled=input.disabled;
+})();
+</script>
 </body>
 </html>
